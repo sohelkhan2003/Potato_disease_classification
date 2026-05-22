@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Potato Disease Detector</title>
+
+<!-- Google Font -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+
+/* ================= BODY ================= */
+body{
+    margin:0;
+    font-family:'Poppins',sans-serif;
+    height:100vh;
+    background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:white;
+}
+
+/* ================= CARD ================= */
+.container{
+    backdrop-filter: blur(15px);
+    background: rgba(255,255,255,0.1);
+    padding:40px;
+    border-radius:20px;
+    width:420px;
+    text-align:center;
+    box-shadow:0 0 25px rgba(0,0,0,0.4);
+    animation:fadeIn 1.2s ease;
+}
+
+h1{
+    margin-bottom:5px;
+}
+
+p{
+    opacity:0.8;
+}
+
+/* ================= UPLOAD ================= */
+.upload-box{
+    margin-top:25px;
+    border:2px dashed #00ffb3;
+    padding:25px;
+    border-radius:15px;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.upload-box:hover{
+    background:rgba(255,255,255,0.08);
+}
+
+input[type=file]{
+    display:none;
+}
+
+button{
+    margin-top:20px;
+    padding:12px 30px;
+    border:none;
+    border-radius:8px;
+    background:#00ffb3;
+    font-size:16px;
+    cursor:pointer;
+    transition:.3s;
+}
+
+button:hover{
+    background:#00c789;
+}
+
+/* ================= IMAGE PREVIEW ================= */
+.preview{
+    margin-top:20px;
+}
+
+.preview img{
+    width:220px;
+    border-radius:10px;
+}
+
+/* ================= RESULT ================= */
+.result{
+    margin-top:20px;
+    padding:15px;
+    border-radius:12px;
+    background:rgba(0,0,0,0.4);
+    display:none;
+}
+
+/* ================= ANIMATION ================= */
+@keyframes fadeIn{
+    from{opacity:0; transform:translateY(20px);}
+    to{opacity:1; transform:translateY(0);}
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🌿 Potato Disease AI</h1>
+<p>Upload potato leaf image for disease prediction</p>
+
+<form id="uploadForm">
+
+<label class="upload-box">
+    📁 Click to Upload Leaf Image
+    <input type="file" id="imageInput" accept="image/*">
+</label>
+
+<div class="preview" id="preview"></div>
+
+<button type="submit">Predict Disease</button>
+
+</form>
+
+<div class="result" id="resultBox">
+    <h2 id="prediction"></h2>
+    <h3 id="confidence"></h3>
+</div>
+
+</div>
+
+<script>
+
+const input = document.getElementById("imageInput");
+const preview = document.getElementById("preview");
+
+input.addEventListener("change", function () {
+
+    preview.innerHTML = "";
+
+    const file = this.files[0];
+
+    if (file) {
+        const img = document.createElement("img");
+        img.src = URL.createObjectURL(file);
+        preview.appendChild(img);
+    }
+});
+
+
+// ===== REAL FLASK API =====
+
+document.getElementById("uploadForm").addEventListener("submit", async function(e){
+
+    e.preventDefault();
+
+    const fileInput = document.getElementById("imageInput");
+
+    if(!fileInput.files[0]){
+        alert("Please select image first!");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", fileInput.files[0]);
+
+    const response = await fetch("/predict",{
+        method:"POST",
+        body:formData
+    });
+
+    const data = await response.json();
+
+    const resultBox = document.getElementById("resultBox");
+
+    document.getElementById("prediction").innerText =
+        "Prediction: " + data.prediction;
+
+    document.getElementById("confidence").innerText =
+        "Confidence: " + data.confidence + "%";
+
+    resultBox.style.display = "block";
+
+});
+
+</script>
+
+
+</body>
+</html>
